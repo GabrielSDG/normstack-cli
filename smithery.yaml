@@ -1,0 +1,14 @@
+# Smithery.ai Remote MCP Server Configuration for NormStack
+# Endpoint: https://normstack.io/mcp (Requires active NormStack Starter/Pro/Agency API Token)
+runtime: remote
+url: https://normstack.io/mcp
+startCommand:
+  type: http
+  configSchema:
+    type: object
+    properties:
+      apiKey:
+        type: string
+        description: "Your NormStack API Token (from https://normstack.io/dashboard on an active Starter, Pro, or Agency plan)"
+    required:
+      - apiKey

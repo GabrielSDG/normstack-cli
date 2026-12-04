@@ -1,0 +1,34 @@
+{
+  "name": "@normstack/cli",
+  "version": "1.1.0",
+  "description": "Zero-dependency Web Compliance CLI & GitHub Action Gate (WCAG 2.2/EAA, ADA Title II, EU AI Act Art. 50, GDPR/LGPD & OWASP) + NormStack Remote MCP Docs.",
+  "type": "module",
+  "bin": {
+    "normstack": "./bin/normstack-audit.mjs",
+    "normstack-audit": "./bin/normstack-audit.mjs"
+  },
+  "homepage": "https://normstack.io",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GabrielSDG/normstack-cli.git"
+  },
+  "keywords": [
+    "normstack",
+    "wcag",
+    "accessibility",
+    "eaa",
+    "ada-title-ii",
+    "eu-ai-act",
+    "gdpr",
+    "lgpd",
+    "owasp",
+    "compliance",
+    "mcp",
+    "mcp-server",
+    "ci-cd"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
