@@ -2,7 +2,7 @@
 /**
  * NormStack CI/CD Compliance Gate CLI (Zero External Dependencies)
  * Usage:
- *   npx github:GabrielSDG/normstack-cli --url https://example.com --min-score 85 --fail-on critical
+ *   npx normstack-cli --url https://example.com --min-score 85 --fail-on critical
  */
 
 function parseArgs(argv) {
@@ -31,7 +31,7 @@ function parseArgs(argv) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.url) {
-    console.error('Usage: node cli/normstack-audit.mjs --url <https://site.com> [--api-url <host>] [--min-score 80] [--fail-on critical|high|none]');
+    console.error('Usage: npx normstack-cli --url <https://site.com> [--api-url <host>] [--min-score 80] [--fail-on critical|high|none]');
     process.exit(2);
   }
 

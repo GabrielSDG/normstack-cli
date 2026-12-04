@@ -3,7 +3,10 @@
 [![NormStack Compliance Score](https://normstack.io/api/badge/normstack.io.svg)](https://normstack.io/site/normstack.io)
 [![Live Platform](https://img.shields.io/badge/Live-normstack.io-0ea5e9)](https://normstack.io)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-v1.1.0-10b981)](https://normstack.io/mcp-server)
+[![npm](https://img.shields.io/npm/v/normstack-cli?color=0ea5e9)](https://www.npmjs.com/package/normstack-cli)
 [![Zero Dependencies](https://img.shields.io/badge/CLI-Zero%20Dependencies-6366f1)](#quick-start-cli)
+[![Glama MCP](https://img.shields.io/badge/Glama-Grade%20A%20%C2%B7%20100%25-10b981)](https://glama.ai/mcp/connectors/io.github.GabrielSDG/normstack-mcp)
+[![Serverdex](https://img.shields.io/badge/Serverdex-Verified-38bdf8)](https://serverdex.io/server/io-github-gabrielsdg-normstack-mcp)
 
 Official public **CLI**, **GitHub Action PR Gate**, and **Remote MCP Server documentation** for **[NormStack](https://normstack.io)** — deterministic 4-pillar Continuous Web Compliance auditing across **WCAG 2.2 / EAA / ADA Title II**, **EU AI Act Article 50**, **GDPR / LGPD / Google Consent Mode v2**, and **OWASP Security Headers** in **24 languages** (including Arabic RTL).
 
@@ -14,13 +17,16 @@ Official public **CLI**, **GitHub Action PR Gate**, and **Remote MCP Server docu
 Run a live 3-second deterministic compliance audit from any terminal (Node.js 18+):
 
 ```bash
-npx github:GabrielSDG/normstack-cli https://normstack.io
+npx normstack-cli https://normstack.io
+# or install globally:
+npm install -g normstack-cli
+normstack https://normstack.io
 ```
 
 Fail CI/CD builds if score drops below 85 or any critical issue appears:
 
 ```bash
-NORMSTACK_API_KEY="YOUR_API_TOKEN" npx github:GabrielSDG/normstack-cli \
+NORMSTACK_API_KEY="YOUR_API_TOKEN" npx normstack-cli \
   --url https://your-site.com \
   --min-score 85 \
   --fail-on critical
