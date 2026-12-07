@@ -3,8 +3,20 @@
   "name": "io.github.GabrielSDG/normstack-mcp",
   "title": "NormStack Web Compliance Auditor",
   "description": "4-pillar web compliance MCP (WCAG 2.2/EAA, EU AI Act, GDPR/LGPD, OWASP). Requires NormStack API key.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "websiteUrl": "https://normstack.io/mcp-server",
+  "icons": [
+    {
+      "src": "https://normstack.io/icon.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    },
+    {
+      "src": "https://normstack.io/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/GabrielSDG/normstack-mcp",
     "source": "github"
