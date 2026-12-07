@@ -99,5 +99,5 @@ runs:
 
           upsertPrComment()
             .catch((e) => console.warn("PR comment step warning:", e.message))
-            .finally(() => process.exit(runRes.status ?? 1));
+            .finally(() => { process.exitCode = runRes.status ?? 1; });
         '

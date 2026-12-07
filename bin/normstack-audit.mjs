@@ -178,7 +178,8 @@ async function main() {
     console.error(
       'Usage: npx normstack-cli --url <https://site.com> [--baseline-url <https://prod.com>] [--markdown-out pr-comment.md] [--api-url <host>] [--min-score 80] [--fail-on critical|high|none]'
     );
-    process.exit(2);
+    process.exitCode = 2;
+    return;
   }
 
   const previewData = await runScanRequest(args.apiUrl, args.apiKey, args.url);
@@ -246,19 +247,24 @@ async function main() {
     for (const reason of failureReasons) {
       console.error(`\n❌ Gate failed: ${reason}`);
     }
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
-  console.log('\n✅ Compliance gate passed.');
+  if (!args.json) {
+    console.log('\n✅ Compliance gate passed.');
+  }
 }
 
 const isMain =
   typeof process !== 'undefined' &&
   process.argv[1] &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+  (process.platform === 'win32'
+    ? import.meta.url.toLowerCase() === pathToFileURL(path.resolve(process.argv[1])).href.toLowerCase()
+    : import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href);
 
 if (isMain) {
   main().catch((err) => {
     console.error('Fatal error:', err.message);
-    process.exit(2);
+    process.exitCode = 2;
   });
 }
