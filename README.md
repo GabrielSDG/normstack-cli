@@ -2,7 +2,7 @@
 
 [![NormStack Compliance Score](https://normstack.io/api/badge/normstack.io.svg)](https://normstack.io/site/normstack.io)
 [![Live Platform](https://img.shields.io/badge/Live-normstack.io-0ea5e9)](https://normstack.io)
-[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-v1.2.0-10b981)](https://normstack.io/mcp-server)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-v2.0.0-10b981)](https://normstack.io/mcp-server)
 [![npm](https://img.shields.io/npm/v/normstack-cli?color=0ea5e9)](https://www.npmjs.com/package/normstack-cli)
 [![Zero Dependencies](https://img.shields.io/badge/CLI-Zero%20Dependencies-6366f1)](#quick-start-cli)
 [![Glama MCP](https://img.shields.io/badge/Glama-Grade%20A%20%C2%B7%20100%25-10b981)](https://glama.ai/mcp/connectors/io.github.GabrielSDG/normstack-mcp)
@@ -37,30 +37,35 @@ NORMSTACK_API_KEY="YOUR_API_TOKEN" npx normstack-cli \
 
 ---
 
-## GitHub Actions PR Gate
+## GitHub Actions PR Gate (with Automatic PR Comment Delta)
 
-Block non-compliant frontend releases automatically on every Pull Request:
+Block non-compliant frontend releases and post a single idempotent compliance delta comment on every Pull Request (comparing Preview vs. Production baseline + Third-Party Script Drift Radar):
 
 ```yaml
 name: NormStack Compliance Gate
 on: [pull_request]
+permissions:
+  contents: read
+  pull-requests: write
 jobs:
   compliance:
     runs-on: ubuntu-latest
     steps:
       - uses: GabrielSDG/normstack-cli@main
         with:
-          url: https://staging.your-site.com
+          url: https://preview.your-site.com
+          baseline-url: https://your-site.com
           min-score: "85"
           fail-on: critical
+          post-pr-comment: "true"
           api-key: ${{ secrets.NORMSTACK_API_KEY }}
 ```
 
 ---
 
-## Remote MCP Server (Claude, Cursor, Antigravity, Windsurf, VS Code)
+## Remote MCP Server v2.0.0 (Claude, Cursor, Antigravity, Windsurf, VS Code)
 
-NormStack is officially listed on the **Official MCP Registry** (`io.github.GabrielSDG/normstack-mcp` `v1.1.0`).
+NormStack is officially listed on the **Official MCP Registry** (`io.github.GabrielSDG/normstack-mcp` `v2.0.0`).
 
 - **Streamable HTTP Endpoint:** `https://normstack.io/mcp`
 - **Discovery Card:** `https://normstack.io/.well-known/mcp.json`
@@ -82,12 +87,15 @@ NormStack is officially listed on the **Official MCP Registry** (`io.github.Gabr
 }
 ```
 
-### MCP Tools Exposed
+### MCP Tools Exposed (6 Closed-Loop Tools)
 | Tool | Description |
 | :--- | :--- |
 | `audit_website_compliance` | Deterministic 4-pillar audit of any public URL → score (`0–100`), Grade (`A+`–`F`), ranked code fixes, report URL, 7-file Fix Kit link & live SVG badge (saved to your workspace). |
 | `crawl_site_compliance` | Multi-page crawl (up to 5 pages on Starter, up to 10 pages on Pro/Agency) → site-wide compliance score & weakest pages. |
-| `get_compliance_badge_and_checklist` | Live embeddable SVG Trust Badge + checklists for startups, influencers/creators, web/ad agencies, e-commerce, EU AI Act, ADA Title II & GDPR/LGPD. |
+| `get_compliance_badge_and_checklist` | Live embeddable SVG Trust Badge + Trust Center URL + checklists for startups, influencers/creators, web/ad agencies, e-commerce, EU AI Act, ADA Title II & GDPR/LGPD. |
+| `list_workspace_regressions` | Lists monitored domains in your authenticated workspace with score regressions, threshold breaches & Third-Party Script Drift Radar alerts. |
+| `get_fix_patch_for_finding` | Returns concrete drop-in remediation files & code patches for an owned scan or domain (filtered by `ruleId`, strict anti-IDOR). |
+| `verify_remediation_live` | Re-audits a URL after fixes, diffs against your workspace baseline, verifies resolved findings & returns a SHA-256 Trust Center attestation proof. |
 
 ---
 

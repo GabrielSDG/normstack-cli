@@ -1,12 +1,16 @@
 name: "NormStack Compliance Gate"
-description: "Audit any staging or production URL for WCAG 2.2/EAA, EU AI Act Art. 50, GDPR/LGPD & OWASP security headers."
+description: "Audit any staging or preview URL for WCAG 2.2/EAA, EU AI Act Art. 50, GDPR/LGPD & OWASP security headers with optional PR Comment Delta."
 branding:
   icon: "shield"
   color: "blue"
 inputs:
   url:
-    description: "Target public URL to audit"
+    description: "Target public preview or staging URL to audit"
     required: true
+  baseline-url:
+    description: "Optional production/baseline URL to compute PR score delta, new issues & third-party script drift"
+    required: false
+    default: ""
   min-score:
     description: "Minimum passing score (0-100)"
     required: false
@@ -15,6 +19,10 @@ inputs:
     description: "Fail severity threshold: critical | high | none"
     required: false
     default: "critical"
+  post-pr-comment:
+    description: "Post or update an idempotent compliance delta comment on the Pull Request (requires pull-requests: write permission)"
+    required: false
+    default: "false"
   api-key:
     description: "Optional NormStack API Token (Starter/Pro/Agency from https://normstack.io/dashboard)"
     required: false
@@ -22,8 +30,74 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Run NormStack Compliance CLI
+    - name: Run NormStack Compliance CLI & PR Delta
       shell: bash
       env:
         NORMSTACK_API_KEY: ${{ inputs.api-key }}
-      run: node ${{ github.action_path }}/bin/normstack-audit.mjs --url "${{ inputs.url }}" --min-score "${{ inputs.min-score }}" --fail-on "${{ inputs.fail-on }}"
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_BASELINE_URL: ${{ inputs.baseline-url }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_POST_PR_COMMENT: ${{ inputs.post-pr-comment }}
+        ACTION_PATH: ${{ github.action_path }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        node -e '
+          const { spawnSync } = require("node:child_process");
+          const fs = require("node:fs");
+          const path = require("node:path");
+
+          const cliPath = path.join(process.env.ACTION_PATH, "bin", "normstack-audit.mjs");
+          const mdOut = path.join(process.env.RUNNER_TEMP || "/tmp", "normstack-pr-comment.md");
+          const cliArgs = [
+            cliPath,
+            "--url", process.env.INPUT_URL,
+            "--min-score", process.env.INPUT_MIN_SCORE || "80",
+            "--fail-on", process.env.INPUT_FAIL_ON || "critical",
+            "--markdown-out", mdOut,
+          ];
+          if (process.env.INPUT_BASELINE_URL) {
+            cliArgs.push("--baseline-url", process.env.INPUT_BASELINE_URL);
+          }
+          const runRes = spawnSync(process.execPath, cliArgs, { stdio: "inherit" });
+
+          async function upsertPrComment() {
+            if (String(process.env.INPUT_POST_PR_COMMENT).toLowerCase() !== "true") return;
+            if (!fs.existsSync(mdOut)) return;
+            const token = process.env.GITHUB_TOKEN;
+            const repo = process.env.GITHUB_REPOSITORY;
+            const eventPath = process.env.GITHUB_EVENT_PATH;
+            if (!token || !repo || !eventPath || !fs.existsSync(eventPath)) return;
+            const event = JSON.parse(fs.readFileSync(eventPath, "utf8"));
+            const prNumber = event.pull_request && event.pull_request.number;
+            if (!prNumber) return;
+
+            const body = fs.readFileSync(mdOut, "utf8");
+            const marker = "<!-- normstack-compliance-gate -->";
+            const headers = {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/vnd.github+json",
+              "Content-Type": "application/json",
+              "User-Agent": "NormStackComplianceGate/1.2",
+            };
+            const listRes = await fetch(`https://api.github.com/repos/${repo}/issues/${prNumber}/comments?per_page=100`, { headers });
+            let existingId = null;
+            if (listRes.ok) {
+              const comments = await listRes.json();
+              const found = comments.find((c) => typeof c.body === "string" && c.body.includes(marker));
+              if (found) existingId = found.id;
+            }
+            const url = existingId
+              ? `https://api.github.com/repos/${repo}/issues/comments/${existingId}`
+              : `https://api.github.com/repos/${repo}/issues/${prNumber}/comments`;
+            const method = existingId ? "PATCH" : "POST";
+            const postRes = await fetch(url, { method, headers, body: JSON.stringify({ body }) });
+            if (!postRes.ok) {
+              console.warn(`Warning: Failed to post NormStack PR comment (${postRes.status})`);
+            }
+          }
+
+          upsertPrComment()
+            .catch((e) => console.warn("PR comment step warning:", e.message))
+            .finally(() => process.exit(runRes.status ?? 1));
+        '

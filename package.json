@@ -1,6 +1,6 @@
 {
   "name": "normstack-cli",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Zero-dependency Web Compliance CLI & GitHub Action Gate (WCAG 2.2/EAA, ADA Title II, EU AI Act Art. 50, GDPR/LGPD & OWASP) + NormStack Remote MCP Docs.",
   "type": "module",
   "bin": {
