@@ -9,7 +9,7 @@
 [![Serverdex](https://img.shields.io/badge/Serverdex-Verified-38bdf8)](https://serverdex.io/server/io-github-gabrielsdg-normstack-mcp)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/gabrielsdg/normstack-mcp)
 [![SealKeeper SEAL](https://api.sealkeeper.run/v1/agents/s2slyvqxGc8DQFk6-wJL2msBySlil6BUOpPildILno4/badge.svg)](https://sealkeeper.run/agents/normstack.io/normstack-io)
-[![MCPTRY Security A](https://img.shields.io/badge/MCPTRY-Security%20A-10b981)](https://mcptry.com/servers/io.github.GabrielSDG/normstack-mcp)
+[![mcptry](https://mcptry.com/badge/io.github.GabrielSDG/normstack-mcp)](https://mcptry.com/servers/io.github.GabrielSDG/normstack-mcp)
 
 Official public **CLI**, **GitHub Action PR Gate**, and **Remote MCP Server documentation** for **[NormStack](https://normstack.io)** — deterministic 4-pillar Continuous Web Compliance auditing across **WCAG 2.2 / EAA / ADA Title II**, **EU AI Act Article 50**, **GDPR / LGPD / Google Consent Mode v2**, and **OWASP Security Headers** in **24 languages** (including Arabic RTL).
 
